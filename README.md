@@ -9,26 +9,29 @@
 | **Esc** (einmal) | Sofort weg |
 | **Umschalt + W** | Sofort weg |
 
-Wenn du nichts drückst, hört er nach einer Minute von selbst auf.
+Wenn du nichts drückst, hört er nach eineinhalb Minuten von selbst auf.
 
 ## Was passiert?
 
-1. Immer mehr Warnfenster tauchen auf.
-2. Dein PC hängt sich auf, dann schmilzt der Bildschirm, die Farben drehen sich um und alles verzerrt sich.
-3. Ein Absturz kommt, und ein Terminal tut so, als würde es Dateien löschen.
-4. Was dann kommt, musst du selbst sehen.
+1. Deine Apps verdoppeln sich, bis der ganze Bildschirm voll ist.
+2. Deine Ordner laufen mit Millionen gruseliger Dateien voll.
+3. Immer mehr Warnfenster tauchen auf.
+4. Dein PC hängt sich auf, dann schmilzt der Bildschirm, die Farben drehen sich um und alles verzerrt sich.
+5. Ein Absturz kommt, und ein Terminal tut so, als würde es Dateien löschen.
+6. Was dann kommt, musst du selbst sehen.
 
 > **Achtung:** enthält einen Jumpscare, einen **sehr lauten** Schrei und flackernde Bilder. Mit Kopfhörern vorher leiser drehen. Nicht starten, wenn du Epilepsie oder Herzprobleme hast.
 
 ## Ist das wirklich harmlos?
 
-Ja. Der ganze Code steht in [Scareware.cs](Scareware.cs) und [Show.cs](Show.cs). Das Programm
+Ja. Der ganze Code steht in [Scareware.cs](Scareware.cs), [Show.cs](Show.cs), [AppFlood.cs](AppFlood.cs) und [FakeExplorer.cs](FakeExplorer.cs). Das Programm
 
-- löscht und verändert keine Dateien (die Dateinamen in der Show sind erfunden)
+- löscht und verändert keine Dateien (die Dateien in der Show sind erfunden, die doppelten Apps sind nur gemalt)
 - geht nicht ins Internet
 - startet nicht automatisch mit Windows
 - braucht keine Admin-Rechte
 - macht ein Bildschirmfoto für den Glitch-Effekt, das nur im Arbeitsspeicher bleibt
+- liest die Symbole der Verknüpfungen auf Desktop und Taskleiste, nur um sie zu malen
 
 Vor dem Start zeigt es ein Fenster mit den Tasten und fragt, ob du wirklich starten willst.
 

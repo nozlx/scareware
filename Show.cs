@@ -20,8 +20,8 @@ class Fx
 class HorrorShow
 {
     // Zeitplan in Sekunden
-    public const double Hang = 9, Melt = 11, Crash = 23, Terminal = 26, Dark = 37,
-                        Scare = 40.5, Reveal = 44, End = 64;
+    public const double Flood = 1.5, Files = 12, Popups = 21, Hang = 29, Melt = 31, Crash = 43,
+                        Terminal = 46, Dark = 57, Scare = 60.5, Reveal = 64, End = 84;
     const int MaxPopups = 22, H = 540, Cell = 36;
 
     static readonly string[] PopupTexts =
@@ -39,22 +39,22 @@ class HorrorShow
         "C:\\YouTube\\abonnenten.db", "C:\\Geheim\\suchverlauf.txt", "C:\\System\\windows.exe"
     };
 
-    readonly Bitmap desktop, smallDesktop, small, face;
+    readonly AppFlood flood;
+    readonly Bitmap smallDesktop, small, face;
+    bool smallReady;
     readonly int W;
     readonly int[] src, dst;
     uint noise = 2463534242;
 
     public HorrorShow(Bitmap desktop)
     {
-        this.desktop = desktop;
+        flood = new AppFlood(desktop);
         // Die Störungen laufen in halber Auflösung: schnell genug und sieht nach alter Videokassette aus.
         W = Math.Max(Cell, H * desktop.Width / desktop.Height);
         src = new int[W * H];
         dst = new int[W * H];
         small = new Bitmap(W, H, PixelFormat.Format32bppRgb);
         smallDesktop = new Bitmap(W, H, PixelFormat.Format32bppRgb);
-        using (Graphics g = Graphics.FromImage(smallDesktop))
-            g.DrawImage(desktop, 0, 0, W, H);
         face = LoadOwnMonster() ?? Monster.Create(540);
     }
 
@@ -72,8 +72,8 @@ class HorrorShow
 
     public static int PopupCount(double t)
     {
-        if (t < 1.5) return 0;
-        double x = (t - 1.5) / (Hang - 1.5);
+        if (t < Popups) return 0;
+        double x = (t - Popups) / (Hang - Popups);
         return Math.Min(MaxPopups, 1 + (int)(x * x * MaxPopups));
     }
 
@@ -81,14 +81,21 @@ class HorrorShow
     {
         float s = h / 1080f;
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        flood.Update(t);
         if (t < Melt)
         {
-            g.DrawImageUnscaled(desktop, 0, 0);
+            g.DrawImageUnscaled(flood.Canvas, 0, 0);
+            if (t >= Files && t < Popups) flood.DrawFiles(g, w, h, t);
             DrawPopups(g, w, h, s, t);
             if (t >= Hang) DrawHang(g, w, h, s);
             return;
         }
         if (t >= Reveal) { DrawReveal(g, w, h, s); return; }
+        if (!smallReady)
+        {
+            using (Graphics sg = Graphics.FromImage(smallDesktop)) sg.DrawImage(flood.Canvas, 0, 0, W, H);
+            smallReady = true;
+        }
 
         Fx fx;
         using (Graphics sg = Graphics.FromImage(small))
@@ -387,12 +394,12 @@ class HorrorShow
 
     static int Byte(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
-    static Font Px(string name, float size, FontStyle style)
+    public static Font Px(string name, float size, FontStyle style)
     {
         return new Font(name, Math.Max(1, size), style, GraphicsUnit.Pixel);
     }
 
-    static StringFormat Centered()
+    public static StringFormat Centered()
     {
         StringFormat f = new StringFormat();
         f.Alignment = StringAlignment.Center;
@@ -534,18 +541,33 @@ static class Sounds
 {
     public const int Rate = 44100;
 
-    // Eine durchgehende Tonspur von "Hang" bis "Reveal", komplett berechnet.
+    // Eine durchgehende Tonspur von "Flood" bis "Reveal", komplett berechnet.
     public static short[] Samples()
     {
-        short[] data = new short[(int)(Rate * (HorrorShow.Reveal - HorrorShow.Hang))];
+        short[] data = new short[(int)(Rate * (HorrorShow.Reveal - HorrorShow.Flood))];
         Random r = new Random(1);
-        double phase = 0, hold = 0, tone = 200;
+        double phase = 0, hold = 0, tone = 200, age = 1;
+        int icons = 0;
         double[] scream = new double[5];
         double[] pitch = { 620, 905, 1310, 1985, 2870 };
         for (int i = 0; i < data.Length; i++)
         {
-            double t = HorrorShow.Hang + i / (double)Rate, v, white = r.NextDouble() * 2 - 1;
-            if (t < HorrorShow.Melt) // hängengebliebener Ton
+            double t = HorrorShow.Flood + i / (double)Rate, v, white = r.NextDouble() * 2 - 1;
+            if (t < HorrorShow.Hang) // App-Flut: ein Plopp pro Symbol, darunter schwillt ein Dröhnen an
+            {
+                double p = (t - HorrorShow.Flood) / (HorrorShow.Hang - HorrorShow.Flood);
+                if (i % 64 == 0)
+                {
+                    int count = AppFlood.IconCount(t);
+                    if (count > icons) { icons = count; age = 0; tone = 350 + r.NextDouble() * 900; }
+                }
+                age += 1.0 / Rate;
+                phase += tone / Rate;
+                v = 0.4 * Math.Sin(phase * 2 * Math.PI) * Math.Exp(-age * 28);
+                v += (0.05 + 0.3 * p) * (Math.Sin(t * 2 * Math.PI * 49) + Math.Sin(t * 2 * Math.PI * 52.5)) * 0.6;
+                if (t >= HorrorShow.Files && t < HorrorShow.Popups && t * 18 % 1 < 0.12) v += 0.25 * white;
+            }
+            else if (t < HorrorShow.Melt) // hängengebliebener Ton
             {
                 phase += 118.0 / Rate;
                 v = 0.4 * Math.Sign(Math.Sin(phase * 2 * Math.PI)) * (t * 22 % 1 < 0.6 ? 1 : 0.2);

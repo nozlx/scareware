@@ -28,7 +28,7 @@ static class Program
             "Sofort beenden:\n" +
             "    einmal Esc\n" +
             "    oder Umschalt + W\n\n" +
-            "Nach etwa einer Minute hört er von selbst auf.\n" +
+            "Nach etwa eineinhalb Minuten hört er von selbst auf.\n" +
             "Achtung: Jumpscare, SEHR lauter Schrei und flackernde Bilder!\n" +
             "Mit Kopfhörern vorher leiser drehen.\n\n" +
             "Starten?",
@@ -121,7 +121,7 @@ class ShowForm : Form
         {
             int popups = HorrorShow.PopupCount(t);
             if (popups > popupsHeard) { popupsHeard = popups; SystemSounds.Hand.Play(); }
-            if (!trackStarted && t >= HorrorShow.Hang) { trackStarted = true; track.Play(); }
+            if (!trackStarted && t >= HorrorShow.Flood) { trackStarted = true; track.Play(); }
         }
         Invalidate();
     }
