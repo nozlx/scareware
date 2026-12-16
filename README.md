@@ -1,7 +1,14 @@
+<div align="center">
+
 # Scareware
 
-**Das ist nur ein Fake-Virus, kein richtiger.** Für YouTuber oder einfach nur so zum Austesten. Er macht nichts kaputt, er erschreckt dich nur.
+**Der Fake-Virus, der nur so tut.**
 
+Das ist nur ein Fake-Virus, kein richtiger. Für YouTuber oder einfach zum Austesten. Er erschreckt dich, macht aber nichts kaputt.
+
+<img src="docs/glitch.jpg" width="900" alt="Der Bildschirm verzerrt sich und die Farben drehen sich um">
+
+</div>
 ## So machst du ihn weg
 
 | Tasten | Was passiert |
